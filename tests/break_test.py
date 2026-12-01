@@ -95,6 +95,44 @@ def test_restart_break():
     assert result == icepool.Die({0: 9, 1: 3, 2: 1, 3: 1})
 
 
+def test_restart_initial_absorb_repeat_inf():
+
+    def repl(x, roll):
+        if x == 0:
+            return Break()
+        return Break(2) if roll else Restart
+
+    init = Die([0, 1])
+    result = map(repl, init, coin(1, 2), repeat='inf')
+    assert result == Die({0: 2, 2: 1})
+    assert result == map(repl, init, coin(1, 2), repeat=1)
+
+
+def test_restart_initial_absorb_multistep_repeat_inf():
+
+    def repl(x, roll):
+        if x == 0:
+            return Break()
+        if x == 1:
+            return 2 if roll else Restart
+        return Break(0) if roll else Break(3)
+
+    init = Die([0, 1])
+    result = map(repl, init, coin(1, 2), repeat='inf')
+    assert result == Die({0: 5, 3: 1})
+    assert result == map(repl, init, coin(1, 2), repeat=2)
+
+
+def test_restart_initial_absorb_all_transients_restart():
+
+    def repl(x):
+        if x == 0:
+            return Break()
+        return Restart
+
+    assert map(repl, Die([0, 1]), repeat='inf') == Die({0: 1})
+
+
 def test_break_example():
 
     def example(total, new_roll):

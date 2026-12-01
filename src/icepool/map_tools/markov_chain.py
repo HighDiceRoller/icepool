@@ -228,13 +228,11 @@ def absorbing_markov_chain_impl(
         for outcome, quantity in row.items():
             normalized_results[outcome] += quantity * factor
 
+    for outcome, quantity in initial_absorb.items():
+        normalized_results[outcome] += quantity * results_denominator
+
     # Inference to Die[T] seems to fail here.
-    transient_absorb: 'icepool.Die' = icepool.Die(
-        normalized_results).simplify()
-    result: 'icepool.Die' = icepool.Die(
-        [initial_absorb, transient_absorb],
-        [initial_absorb.denominator(),
-         initial_transient.denominator()]).simplify()
+    result: 'icepool.Die' = icepool.Die(normalized_results).simplify()
 
     if has_restart:
         mean_absorption_time = None  # type: ignore
